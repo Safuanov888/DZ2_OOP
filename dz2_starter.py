@@ -31,6 +31,7 @@ async def fetch_source(
     except asyncio.CancelledError:
         # TODO (часть C): выведите сообщение об отмене.
         # Важно: после дополнительной обработки обязательно выполните raise.
+        print(f"[{name}] cancelled")
         raise
 
     if should_fail:
@@ -80,10 +81,21 @@ async def aggregate_with_partial_results(
     tasks: list[asyncio.Task[str]] = []
     names: list[str] = []
     # TODO: заполните tasks и names циклом по sources.
+    for name, delay in sources:
+        tasks.append(
+            asyncio.create_task(
+                fetch_source(name, delay, should_fail=(name in failing_sources))
+            )
+        )
+        names.append(name)
 
     # TODO B2: соберите задачи через gather(..., return_exceptions=True).
     # Затем верните словарь {имя_источника: результат_или_исключение}.
-    raise NotImplementedError("Реализуйте создание Task и сбор результатов")
+    ans_dict: dict[str, str | BaseException] = {}
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    for name, res in zip((name for name, _ in sources), results):
+        ans_dict[name] = res
+    return ans_dict
 
 
 async def cancellation_demo() -> bool:
