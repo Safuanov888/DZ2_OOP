@@ -29,8 +29,6 @@ async def fetch_source(
     try:
         await asyncio.sleep(delay)
     except asyncio.CancelledError:
-        # TODO (часть C): выведите сообщение об отмене.
-        # Важно: после дополнительной обработки обязательно выполните raise.
         print(f"[{name}] cancelled")
         raise
 
@@ -75,12 +73,8 @@ async def aggregate_with_partial_results(
     if failing_sources is None:
         failing_sources = {"orders"}
 
-    # TODO B1: создайте Task для каждого источника. Передавайте
-    # should_fail=(name in failing_sources) в fetch_source().
-    # Сохраните имена источников в том же порядке, что и задачи.
     tasks: list[asyncio.Task[str]] = []
     names: list[str] = []
-    # TODO: заполните tasks и names циклом по sources.
     for name, delay in sources:
         tasks.append(
             asyncio.create_task(
@@ -89,8 +83,6 @@ async def aggregate_with_partial_results(
         )
         names.append(name)
 
-    # TODO B2: соберите задачи через gather(..., return_exceptions=True).
-    # Затем верните словарь {имя_источника: результат_или_исключение}.
     ans_dict: dict[str, str | BaseException] = {}
     results = await asyncio.gather(*tasks, return_exceptions=True)
     for name, res in zip((name for name, _ in sources), results):
@@ -106,8 +98,16 @@ async def cancellation_demo() -> bool:
     # TODO C1: создайте Task для fetch_source("slow_report", 5.0).
     # TODO C2: подождите короткое время (например, 0.1 секунды), затем cancel().
     # TODO C3: await-ните Task и обработайте asyncio.CancelledError.
+    task = asyncio.create_task(fetch_source('slow_report', 5.0))
+    await asyncio.sleep(0.1)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        print('Задача отменена')
+        return True
     # При подтверждённой отмене выведите сообщение и верните True.
-    raise NotImplementedError("Реализуйте часть C")
+    return False
 
 
 def print_partial_results(results: dict[str, str | BaseException]) -> None:
