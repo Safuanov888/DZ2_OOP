@@ -49,7 +49,7 @@ async def aggregate_sequential(
     return result
 
 
-async def aggregate_with_tasks(
+async def   aggregate_with_tasks(
     sources: tuple[tuple[str, float], ...] = DEFAULT_SOURCES,
 ) -> dict[str, str]:
     tasks = [
@@ -95,9 +95,6 @@ async def cancellation_demo() -> bool:
 
     Верните True, если задача действительно завершилась отменой.
     """
-    # TODO C1: создайте Task для fetch_source("slow_report", 5.0).
-    # TODO C2: подождите короткое время (например, 0.1 секунды), затем cancel().
-    # TODO C3: await-ните Task и обработайте asyncio.CancelledError.
     task = asyncio.create_task(fetch_source('slow_report', 5.0))
     await asyncio.sleep(0.1)
     task.cancel()
@@ -106,7 +103,6 @@ async def cancellation_demo() -> bool:
     except asyncio.CancelledError:
         print('Задача отменена')
         return True
-    # При подтверждённой отмене выведите сообщение и верните True.
     return False
 
 
